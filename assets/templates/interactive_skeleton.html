@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>交互模板 · 线段上的动点</title>
+<style>
+  :root { --ink:#181818; --grey:#6e6e6e; --red:#b3261e; --blue:#1f4e79; --rule:#dddbd6; --bg:#ffffff; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink);
+    font-family: "PingFang SC", "Microsoft YaHei", sans-serif; }
+  header { padding: 18px 28px 10px; }
+  .tag { font-size: 13px; color: var(--grey); letter-spacing: .04em; }
+  h1 { font-size: 21px; font-weight: 700; margin: 6px 0 0; line-height: 1.45; }
+  main { display: flex; gap: 18px; padding: 8px 28px 24px; align-items: flex-start; flex-wrap: wrap; }
+  /* 必须封顶：只写 width:100%;height:auto 时宽屏会把图撑到一屏以上（see interactive-html.md） */
+  .stage { flex: 1 1 560px; min-width: 320px; max-width: 860px; }
+  #fig { width: 100%; height: min(68vh, 620px); display: block; touch-action: none; user-select: none; }
+  aside { flex: 0 0 320px; padding: 14px 16px; border: 1px solid var(--rule); border-radius: 10px; }
+  .row { display: flex; justify-content: space-between; align-items: baseline;
+    padding: 7px 0; border-bottom: 1px dashed var(--rule); font-size: 17px; }
+  .row:last-of-type { border-bottom: 0; }
+  .row b { font-size: 20px; font-variant-numeric: tabular-nums; }
+  .state { margin: 10px 0 6px; font-size: 16px; line-height: 1.5; color: var(--grey); }
+  .state.ok { color: var(--red); font-weight: 700; }
+  label { display: block; font-size: 14px; color: var(--grey); margin: 12px 0 4px; }
+  input[type=range] { width: 100%; height: 28px; }
+  .btns { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  button { font: inherit; font-size: 15px; padding: 7px 14px; border: 1px solid var(--ink);
+    background: #fff; color: var(--ink); border-radius: 7px; cursor: pointer; }
+  button.main { background: var(--ink); color: #fff; }
+  #steps { display: none; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--rule);
+    font-size: 15px; line-height: 1.65; color: #333; }
+  #steps.open { display: block; }
+  #steps p { margin: 4px 0; }
+  .eq { font-family: Georgia, "Times New Roman", serif; }
+</style>
+</head>
+<body>
+<header>
+  <div class="tag">离线交互 · 单文件模板（替换题目与 render 中的模型即可）</div>
+  <h1>线段 AB＝6，点 P 在 AB 上运动，求 AP²＋PB² 的最小值。</h1>
+</header>
+<main>
+  <section class="stage">
+    <svg id="fig" viewBox="0 0 720 400" role="img" aria-label="线段 AB 上的动点 P">
+      <line x1="90" y1="250" x2="630" y2="250" stroke="#181818" stroke-width="2.4"></line>
+      <line id="ap" x1="90" y1="250" x2="360" y2="250" stroke="#1f4e79" stroke-width="6" stroke-linecap="round"></line>
+      <line id="pb" x1="360" y1="250" x2="630" y2="250" stroke="#6e6e6e" stroke-width="6" stroke-linecap="round" opacity="0.30"></line>
+      <circle cx="90" cy="250" r="5.5" fill="#181818"></circle>
+      <circle cx="630" cy="250" r="5.5" fill="#181818"></circle>
+      <text x="76" y="292" font-size="22" font-weight="700" fill="#181818">A</text>
+      <text x="622" y="292" font-size="22" font-weight="700" fill="#181818">B</text>
+      <text id="tP" x="352" y="218" font-size="22" font-weight="700" fill="#b3261e">P</text>
+      <text id="tAP" x="225" y="218" font-size="19" fill="#1f4e79">3.00</text>
+      <text id="tPB" x="495" y="218" font-size="19" fill="#6e6e6e">3.00</text>
+      <circle id="dP" cx="360" cy="250" r="11" fill="#b3261e" style="cursor:grab"></circle>
+      <text id="tip" x="28" y="378" font-size="15" fill="#9a9a9a">拖动红点 P（或拉右侧滑块 / 点播放）</text>
+    </svg>
+  </section>
+  <aside>
+    <div class="row"><span>AP</span><b id="vAP">3.00</b></div>
+    <div class="row"><span>PB</span><b id="vPB">3.00</b></div>
+    <div class="row"><span>AP²＋PB²</span><b id="vSum">18.00</b></div>
+    <div id="state" class="state">拖动 P 看 AP²＋PB² 怎样变化</div>
+    <label for="slider">AP 的长度（0～6）</label>
+    <input id="slider" type="range" min="0" max="6" step="0.01" value="3">
+    <div class="btns">
+      <button id="toggle" class="main">显示推导</button>
+      <button id="play">播放</button>
+      <button id="reset">复位</button>
+    </div>
+    <div id="steps">
+      <p>设 AP＝x，则 PB＝6−x（0≤x≤6）。</p>
+      <p>∵ AP²＋PB²＝x²＋(6−x)²＝2x²−12x＋36＝2(x−3)²＋18，∴ 当 x＝3 时取到最小值 18。</p>
+      <p>∴ 当 P 为 AB 中点时，AP²＋PB² 最小，最小值为 18。</p>
+    </div>
+  </aside>
+</main>
+<script>
+(function () {
+  var AB = 6, X0 = 90, X1 = 630;
+  var st = { x: 3 };
+  var fig = document.getElementById('fig');
+  var dP = document.getElementById('dP');
+  var ap = document.getElementById('ap');
+  var pb = document.getElementById('pb');
+  var tP = document.getElementById('tP');
+  var tAP = document.getElementById('tAP');
+  var tPB = document.getElementById('tPB');
+  var slider = document.getElementById('slider');
+  var stateEl = document.getElementById('state');
+  var steps = document.getElementById('steps');
+  var toggle = document.getElementById('toggle');
+  var playBtn = document.getElementById('play');
+  var resetBtn = document.getElementById('reset');
+  var timer = null, dir = 1, lastTs = 0;
+
+  function X(u) { return X0 + (u / AB) * (X1 - X0); }
+
+  function render() {
+    var x = Math.max(0, Math.min(AB, st.x));
+    st.x = x;
+    var px = X(x), y = 250;
+    ap.setAttribute('x2', px);
+    pb.setAttribute('x1', px);
+    dP.setAttribute('cx', px);
+    tP.setAttribute('x', px - 8);
+    var midAP = (X0 + px) / 2, midPB = (px + X1) / 2;
+    tAP.setAttribute('x', midAP - 18);
+    tPB.setAttribute('x', midPB - 18);
+    tAP.setAttribute('opacity', x < 0.6 ? 0 : 1);
+    tPB.setAttribute('opacity', x > AB - 0.6 ? 0 : 1);
+    var sum = x * x + (AB - x) * (AB - x);
+    document.getElementById('vAP').textContent = x.toFixed(2);
+    document.getElementById('vPB').textContent = (AB - x).toFixed(2);
+    document.getElementById('vSum').textContent = sum.toFixed(2);
+    tAP.textContent = x.toFixed(2);
+    tPB.textContent = (AB - x).toFixed(2);
+    if (Math.abs(x - 3) < 0.03) {
+      stateEl.className = 'state ok';
+      stateEl.textContent = '最小！P 为 AB 中点：AP²＋PB²＝18';
+    } else {
+      stateEl.className = 'state';
+      stateEl.textContent = 'AP²＋PB²＝' + sum.toFixed(2) + '，离中点越远越大';
+    }
+    slider.value = String(x.toFixed(2));
+  }
+
+  function svgPoint(e) {
+    var p = fig.createSVGPoint();
+    p.x = e.clientX; p.y = e.clientY;
+    return p.matrixTransform(fig.getScreenCTM().inverse());
+  }
+
+  function setFromEvent(e) {
+    var p = svgPoint(e);
+    st.x = Math.max(0, Math.min(AB, ((p.x - X0) / (X1 - X0)) * AB));
+    render();
+  }
+
+  var dragging = false;
+  function startDrag(e) {
+    dragging = true;
+    stopPlay();
+    if (fig.setPointerCapture) { try { fig.setPointerCapture(e.pointerId); } catch (err) {} }
+    setFromEvent(e);
+    e.preventDefault();
+  }
+  fig.addEventListener('pointerdown', startDrag);
+  dP.addEventListener('pointerdown', startDrag);
+  fig.addEventListener('pointermove', function (e) { if (dragging) setFromEvent(e); });
+  window.addEventListener('pointerup', function () { dragging = false; });
+  window.addEventListener('pointercancel', function () { dragging = false; });
+
+  slider.addEventListener('input', function () {
+    st.x = parseFloat(slider.value);
+    render();
+  });
+
+  /* 播放用 requestAnimationFrame，速度按真实时间折算（约 2 单位/秒），切后台会自动停 */
+  function stopPlay() {
+    if (timer) { cancelAnimationFrame(timer); timer = null; }
+    playBtn.textContent = '播放';
+  }
+  function tick(ts) {
+    if (!lastTs) lastTs = ts;
+    var dt = Math.min(ts - lastTs, 100);
+    lastTs = ts;
+    st.x += dir * 2 * dt / 1000;
+    if (st.x >= AB) { st.x = AB; dir = -1; }
+    if (st.x <= 0) { st.x = 0; dir = 1; }
+    render();
+    timer = requestAnimationFrame(tick);
+  }
+  playBtn.addEventListener('click', function () {
+    if (timer) { stopPlay(); return; }
+    if (st.x <= 0.01) dir = 1;
+    if (st.x >= AB - 0.01) dir = -1;
+    playBtn.textContent = '暂停';
+    lastTs = 0;
+    timer = requestAnimationFrame(tick);
+  });
+  resetBtn.addEventListener('click', function () {
+    stopPlay();
+    st.x = 3;
+    render();
+  });
+  toggle.addEventListener('click', function () {
+    var open = steps.classList.toggle('open');
+    toggle.textContent = open ? '收起推导' : '显示推导';
+  });
+
+  /* 深链：#x=1.2&show=1 便于备课时直接定位 */
+  function applyHash() {
+    var h = (location.hash || '').replace(/^#/, '');
+    if (!h) return;
+    h.split('&').forEach(function (kv) {
+      var p = kv.split('=');
+      if (p[0] === 'x' && !isNaN(parseFloat(p[1]))) st.x = parseFloat(p[1]);
+      if (p[0] === 'show' && p[1] === '1') {
+        steps.classList.add('open');
+        toggle.textContent = '收起推导';
+      }
+    });
+  }
+
+  applyHash();
+  render();
+})();
+</script>
+</body>
+</html>

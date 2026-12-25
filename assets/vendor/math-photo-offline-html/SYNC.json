@@ -1,0 +1,21 @@
+{
+  "source": "~/.workbuddy/skills/math-photo-to-offline-html",
+  "synced_at": "2026-12-25",
+  "files": {
+    "SKILL.md": {
+      "src": "SKILL.md",
+      "sha256": "2c59632476386c1ed00ef452237222dca0275e17abc3de54f3bf60ca38a5af93",
+      "bytes": 4648
+    },
+    "example.html": {
+      "src": "examples/九年级二次函数压轴题-离线交互课件.html",
+      "sha256": "a56802745cefe36a915754757678d98c13a37f723fddabacb8b2ffb4d5e4b7d7",
+      "bytes": 11515
+    },
+    "check_offline_html.py": {
+      "src": "scripts/check_offline_html.py",
+      "sha256": "c8fd9bdbfa4cd76af7d1699b364ef6c9adea1f7adb5d59008757d4ee1d2ee087",
+      "bytes": 1132
+    }
+  }
+}

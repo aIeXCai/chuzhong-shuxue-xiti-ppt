@@ -1,0 +1,12 @@
+# 本地会话记忆（工作区私有数据，不入库）
+.workbuddy/
+
+# Python / 系统缓存
+__pycache__/
+*.pyc
+.DS_Store
+
+# 生成产物（按需重建）
+build/
+dist/
+*.pptx
